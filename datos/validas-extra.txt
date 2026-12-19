@@ -1,0 +1,4 @@
+# Palabras que el diccionario no trae y que se aceptan como intento.
+# Nunca salen como solución: solo evitan el aviso «No está en el diccionario».
+# Una por línea, con o sin tildes. Solo cuentan las de 4 a 10 letras.
+# Tras cambiar este archivo: npm run palabras

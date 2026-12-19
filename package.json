@@ -1,0 +1,21 @@
+{
+  "name": "adivinapp",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Juego para adivinar palabras en español, de 4 a 10 letras.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "test": "node --test test/",
+    "build": "npm test && vite build",
+    "build:unico": "npm test && vite build --mode unico",
+    "preview": "vite preview",
+    "palabras": "node scripts/generar-palabras.mjs"
+  },
+  "devDependencies": {
+    "vite": "^6.4.0"
+  },
+  "engines": {
+    "node": ">=18.19"
+  }
+}

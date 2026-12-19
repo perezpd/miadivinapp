@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Adivinapp</title>
+    <meta name="description" content="Adivina la palabra oculta. Elige de 4 a 10 letras y juega todas las partidas que quieras." />
+    <meta name="theme-color" content="#f7f7f5" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%2343a047'/%3E%3Ctext x='16' y='22.6' font-family='Arial,Helvetica,sans-serif' font-weight='700' font-size='18' text-anchor='middle' fill='%23fff'%3EM%3C/text%3E%3C/svg%3E" />
+    <!-- Iconos para favoritos y pantalla de inicio del móvil (en public/; el archivo único no los lleva) -->
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" data-solo-web />
+    <link rel="manifest" href="/manifest.webmanifest" data-solo-web />
+    <meta name="apple-mobile-web-app-title" content="Adivinapp" />
+    <script>
+      // Aplica el tema guardado antes de pintar, para que no parpadee.
+      try {
+        var t = localStorage.getItem('adivinapp:tema');
+        if (t === 'claro' || t === 'oscuro') document.documentElement.dataset.tema = t;
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div class="app">
+      <header class="cabecera">
+        <div class="cabecera-fila">
+          <div class="cabecera-acciones izquierda">
+            <button class="icono" id="btn-ayuda" type="button" aria-label="Cómo se juega y ajustes" title="Cómo se juega y ajustes">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" /><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4.1" /><circle class="relleno" cx="12" cy="17.6" r="1.1" /></svg>
+            </button>
+            <button class="icono jugador" id="btn-jugador" type="button" hidden aria-label="Cambiar de jugador" title="Cambiar de jugador">
+              <span id="inicial-jugador" aria-hidden="true"></span>
+            </button>
+          </div>
+          <h1 class="titulo">Adivin<span>app</span></h1>
+          <div class="cabecera-acciones">
+            <button class="icono" id="btn-estadisticas" type="button" aria-label="Estadísticas" title="Estadísticas">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11M10 20V4M16 20v-6M22 20H2" /></svg>
+            </button>
+            <button class="icono" id="btn-tema" type="button" aria-label="Cambiar tema" title="Cambiar tema">
+              <svg class="sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" /><path d="M12 1.5v2.5M12 20v2.5M1.5 12H4M20 12h2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8" /></svg>
+              <svg class="luna" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z" /></svg>
+            </button>
+          </div>
+        </div>
+        <nav class="longitudes" id="longitudes" aria-label="Número de letras"></nav>
+      </header>
+
+      <div class="cuerpo">
+        <!-- Solo en pantallas grandes: reglas resumidas y atajos -->
+        <aside class="panel" id="panel-reglas" aria-label="Reglas y atajos">
+          <h2>Cómo se juega</h2>
+          <p>Descubre la palabra oculta. Con 4 o 5 letras tienes <strong>6 intentos</strong>; con 6 o más, <strong>5</strong>. Las tildes no hacen falta; la Ñ es una letra más.</p>
+          <div class="leyenda">
+            <div><span class="casilla mini correcta">P</span> Va justo ahí</div>
+            <div><span class="casilla mini correcta repetida">A</span> Va ahí y se repite</div>
+            <div><span class="casilla mini presente">S</span> Está, pero en otro sitio</div>
+            <div><span class="casilla mini ausente">L</span> No está, o ya la tienes en verde</div>
+          </div>
+          <h3>Teclado</h3>
+          <dl class="atajos">
+            <dt><kbd>A</kbd>–<kbd>Z</kbd> <kbd>Ñ</kbd></dt><dd>Escribir</dd>
+            <dt><kbd>Intro</kbd></dt><dd>Enviar, u otra palabra al terminar</dd>
+            <dt><kbd>⌫</kbd></dt><dd>Borrar</dd>
+            <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Mover el cursor (o pulsa un hueco)</dd>
+            <dt><kbd>Esc</kbd></dt><dd>Cerrar ventanas</dd>
+          </dl>
+          <p class="pequeno">El reloj arranca con la primera letra y se para si cambias de pestaña o pasas 2 minutos sin tocar nada.</p>
+          <button class="enlace" type="button" id="btn-ayuda-panel">Ayuda completa y ajustes</button>
+        </aside>
+
+        <div class="juego">
+          <div class="estado">
+            <span class="progreso" id="progreso"></span>
+            <span class="cronometro" id="cronometro" aria-label="Tiempo de la partida">0:00.0</span>
+            <button class="enlace" id="btn-rendirse" type="button">Rendirse</button>
+          </div>
+
+          <main class="zona-tablero" id="zona-tablero">
+            <div class="tablero" id="tablero" role="grid" aria-label="Tablero"></div>
+            <section class="completado" id="completado" hidden></section>
+          </main>
+
+          <div class="teclado" id="teclado" aria-label="Teclado"></div>
+        </div>
+
+        <!-- Solo en pantallas grandes: números de la longitud actual -->
+        <aside class="panel" id="panel-numeros" aria-label="Tus números"></aside>
+      </div>
+      <footer class="pie">
+        <span class="version" data-version></span>
+        <button type="button" class="enlace" id="btn-limpiar">Limpiar datos</button>
+      </footer>
+    </div>
+
+    <div class="avisos" id="avisos" role="status" aria-live="polite"></div>
+
+    <dialog id="dlg-ayuda" class="ventana" aria-labelledby="ayuda-titulo">
+      <div class="ventana-cabecera">
+        <h2 id="ayuda-titulo">Cómo se juega</h2>
+        <button class="icono cerrar" type="button" data-cerrar aria-label="Cerrar">✕</button>
+      </div>
+      <div class="ventana-cuerpo ayuda">
+        <p>Tienes que descubrir una palabra oculta. Elige cuántas letras quieres, de 4 a 10. Con 4 o 5 letras tienes <strong>6 intentos</strong>; con 6 o más, <strong>5</strong>.</p>
+        <p>Cada intento ha de ser una palabra que exista; si no está en el diccionario, el juego te avisa y no lo cuenta. No hace falta poner tildes, pero la Ñ cuenta como letra propia.</p>
+        <p>La raya que parpadea marca dónde irá la siguiente letra. Toca cualquier hueco de la fila para escribir o corregir ahí; en el ordenador también puedes moverte con las flechas.</p>
+        <p>Al enviar un intento, cada casilla te da una pista:</p>
+        <div class="leyenda">
+          <div><span class="casilla mini correcta">P</span> La letra va justo ahí.</div>
+          <div><span class="casilla mini correcta repetida">A</span> Va justo ahí, y además la palabra la lleva más de una vez.</div>
+          <div><span class="casilla mini presente">S</span> La palabra la lleva, pero en otro sitio.</div>
+          <div><span class="casilla mini ausente">L</span> La palabra no la lleva, o ya están en verde todas las que hay.</div>
+        </div>
+        <h3>Un ejemplo</h3>
+        <p>La palabra oculta es <strong>PASTA</strong> y pruebas <strong>SALSA</strong>:</p>
+        <div class="ejemplo" id="ejemplo-1"></div>
+        <p>Las dos A van en su sitio y salen en azul porque PASTA tiene dos. Las dos S salen amarillas aunque PASTA solo tenga una: mientras no la coloques en verde, el amarillo dice que la letra está, no cuántas veces. La L sale gris porque PASTA no la lleva.</p>
+        <p>En cambio, si pruebas <strong>PASOS</strong>, la última S sale gris: PASTA solo tiene una S y ya está en verde en esa fila.</p>
+        <div class="ejemplo" id="ejemplo-3"></div>
+        <p>Si pruebas <strong>COSTA</strong> y la oculta es <strong>CERCA</strong>, la C sale verde y azul: te avisa de que hay otra C aunque tú solo hayas puesto una.</p>
+        <div class="ejemplo" id="ejemplo-2"></div>
+        <h3>Partidas</h3>
+        <p>Cada partida es una palabra nueva, y nunca se repite hasta que hayas jugado todas las de esa longitud. Puedes cambiar de longitud cuando quieras: la partida a medias te espera.</p>
+        <p>El reloj arranca con la primera letra. Se para si cambias de pestaña o si pasas 2 minutos sin tocar nada.</p>
+
+        <h2 class="separado">Ajustes</h2>
+        <fieldset class="ajuste">
+          <legend>Tema</legend>
+          <label><input type="radio" name="tema" value="auto" /> Como el navegador</label>
+          <label><input type="radio" name="tema" value="claro" /> Claro</label>
+          <label><input type="radio" name="tema" value="oscuro" /> Oscuro</label>
+        </fieldset>
+        <label class="ajuste interruptor"><input type="checkbox" id="ajuste-crono" /> Ver el cronómetro (el tiempo se mide igual)</label>
+
+        <h2 class="separado">Créditos</h2>
+        <p class="pequeno">Adivinapp <span data-version></span></p>
+        <p class="pequeno">
+          Diccionario: <a href="https://github.com/sbosio/rla-es" target="_blank" rel="noopener">RLA-ES</a>, licencia MPL 1.1.
+          Frecuencia de palabras: <a href="https://github.com/hermitdave/FrequencyWords" target="_blank" rel="noopener">FrequencyWords</a> de Hermit Dave, licencia CC BY-SA 4.0.
+          Las listas de palabras de Adivinapp se distribuyen con esas mismas licencias.
+        </p>
+        <p class="pequeno">Tus partidas y estadísticas solo se guardan en este navegador, separadas por jugador. Cambia de jugador, añade o borra uno con el botón de la inicial, arriba a la izquierda. «Limpiar datos», abajo a la derecha, borra todo lo de todos los jugadores de este navegador.</p>
+      </div>
+    </dialog>
+
+    <dialog id="dlg-estadisticas" class="ventana ancha" aria-labelledby="est-titulo">
+      <div class="ventana-cabecera">
+        <h2 id="est-titulo">Estadísticas</h2>
+        <button class="icono cerrar" type="button" data-cerrar aria-label="Cerrar">✕</button>
+      </div>
+      <div class="ventana-cuerpo" id="estadisticas"></div>
+    </dialog>
+
+    <dialog id="dlg-fin" class="ventana" aria-labelledby="fin-titulo">
+      <div class="ventana-cabecera">
+        <h2 id="fin-titulo"></h2>
+        <button class="icono cerrar" type="button" data-cerrar aria-label="Cerrar">✕</button>
+      </div>
+      <div class="ventana-cuerpo" id="fin"></div>
+    </dialog>
+
+    <dialog id="dlg-jugador" class="ventana" aria-labelledby="jugador-titulo">
+      <div class="ventana-cabecera">
+        <h2 id="jugador-titulo">¿Quién juega?</h2>
+        <button class="icono cerrar" type="button" data-cerrar aria-label="Cerrar" id="jugador-cerrar">✕</button>
+      </div>
+      <div class="ventana-cuerpo">
+        <p id="jugador-intro" class="pequeno" hidden>Tu nombre sirve para guardar tus partidas y estadísticas en este navegador. Si lo comparte más gente, cada uno tendrá las suyas.</p>
+        <div class="lista-jugadores" id="lista-jugadores"></div>
+        <form class="nuevo-jugador" id="form-jugador" novalidate>
+          <label for="nombre-jugador" id="nombre-etiqueta">Añadir jugador</label>
+          <div class="fila-campo">
+            <input id="nombre-jugador" type="text" maxlength="20" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Nombre" />
+            <button type="submit" class="boton" id="btn-crear-jugador">Añadir</button>
+          </div>
+          <p class="error-campo" id="error-jugador" role="alert"></p>
+        </form>
+      </div>
+    </dialog>
+
+    <!-- Menú oculto: se abre pulsando 5 veces seguidas el título -->
+    <dialog id="dlg-reinicio" class="ventana" aria-labelledby="reinicio-titulo">
+      <div class="ventana-cabecera">
+        <h2 id="reinicio-titulo">Borrar estadísticas</h2>
+        <button class="icono cerrar" type="button" data-cerrar aria-label="Cerrar">✕</button>
+      </div>
+      <div class="ventana-cuerpo">
+        <fieldset class="ajuste">
+          <legend>¿Qué quieres borrar?</legend>
+          <div class="opciones-reinicio" id="opciones-reinicio"></div>
+        </fieldset>
+        <label class="ajuste interruptor">
+          <input type="checkbox" id="reinicio-progreso" />
+          Borrar también el progreso (palabras jugadas y vueltas). Las palabras ya jugadas podrán volver a salir.
+        </label>
+        <p class="pequeno">Solo afecta a <strong id="reinicio-jugador"></strong>. La partida que tengas a medias no se toca. Esto no se puede deshacer.</p>
+        <div class="botones">
+          <button type="button" class="boton secundario" data-cerrar data-foco>Cancelar</button>
+          <button type="button" class="boton peligro" id="btn-reiniciar">Borrar</button>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog id="dlg-confirmar" class="ventana pequena" aria-labelledby="conf-texto">
+      <div class="ventana-cuerpo">
+        <p id="conf-texto"></p>
+        <div class="botones">
+          <button type="button" class="boton secundario" data-respuesta="no" data-foco>Cancelar</button>
+          <button type="button" class="boton" data-respuesta="si" id="conf-si">Sí</button>
+        </div>
+      </div>
+    </dialog>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
