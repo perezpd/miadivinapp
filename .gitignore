@@ -1,0 +1,23 @@
+# Dependencias: se instalan con `npm install`
+node_modules/
+
+# Builds: se generan con `npm run build` y `npm run build:unico`
+dist/
+dist-unico/
+
+# Cachés y registros
+.vite/
+*.log
+
+# Sistema y editores
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Paquetes para enviar (zip del proyecto o del dist)
+*.zip
+
+# Variables de entorno, por si algún día las hay
+.env
+.env.*
