@@ -304,6 +304,8 @@ a {
   flex: 1;
   display: grid;
   place-items: center;
+  align-content: center;
+  row-gap: 10px;
   min-height: 0;
   padding: 8px 0;
   overflow: hidden;
@@ -816,6 +818,30 @@ a {
   letter-spacing: 0.08em;
   text-align: center;
   text-transform: uppercase;
+}
+
+.solucion {
+  margin: 0;
+  color: var(--texto-suave);
+  text-align: center;
+}
+
+.solucion strong {
+  color: var(--texto);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.enlace-rae {
+  color: var(--acento);
+  font-weight: 600;
+}
+
+.fin-rae {
+  margin: 0 0 10px;
+  text-align: center;
+  font-size: 0.9rem;
 }
 
 .fin-detalle {

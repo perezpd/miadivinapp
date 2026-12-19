@@ -285,12 +285,27 @@ function pintar(opciones = {}) {
   const completada = !estado.partida;
   $('#tablero').hidden = completada;
   $('#completado').hidden = !completada;
+  pintarSolucion();
   if (completada) pintarCompletado();
   else pintarTablero(opciones);
   pintarTeclado();
   pintarEstado();
   pintarLongitudes();
   pintarPanel();
+}
+
+/** Enlace a la definición en el diccionario de la RAE (abre pestaña nueva). */
+const enlaceRae = (palabra, texto = '¿Qué significa?') =>
+  el('a', { className: 'enlace-rae', href: `https://dle.rae.es/${encodeURIComponent(palabra)}`, target: '_blank', rel: 'noopener', textContent: texto });
+
+/** Si la partida se ha perdido o abandonado, la palabra queda escrita bajo el tablero. */
+function pintarSolucion() {
+  const linea = $('#solucion');
+  const p = estado.partida;
+  const perdida = p && (p.r === 'p' || p.r === 'a') && solucion();
+  linea.hidden = !perdida;
+  if (!perdida) return linea.replaceChildren();
+  linea.replaceChildren('La palabra era ', el('strong', { textContent: solucion() }), ' · ', enlaceRae(solucion()));
 }
 
 const DESCRIPCION = {
@@ -356,7 +371,8 @@ function ajustarTamano() {
   const filas = intentosPara(n);
   const hueco = 5;
   const ancho = zona.clientWidth - 4;
-  const alto = zona.clientHeight - 20;
+  const linea = $('#solucion');
+  const alto = zona.clientHeight - 20 - (linea.hidden ? 0 : linea.offsetHeight + 10);
   const maximo = ESCRITORIO.matches ? 72 : 64;
   const lado = Math.floor(Math.min(maximo, (ancho - hueco * (n - 1)) / n, (alto - hueco * (filas - 1)) / filas));
   $('#tablero').style.setProperty('--casilla', `${Math.max(lado, 24)}px`);
@@ -525,6 +541,7 @@ function mostrarFin({ r, tt, record, completa, todas }) {
     ...[
     el('p', { className: 'fin-detalle', textContent: 'La palabra era' }),
     el('p', { className: 'fin-palabra', textContent: solucion() }),
+    el('p', { className: 'fin-rae' }, enlaceRae(solucion(), '¿Qué significa? Ver en el diccionario de la RAE')),
     el('p', { className: 'fin-detalle', textContent: detalle }),
     record && el('p', { className: 'destacado', textContent: `¡Nuevo récord! Tu partida más rápida de ${n} letras.` }),
     completa && el('p', { className: 'destacado', textContent: `Has completado las ${activas(estado.sol).toLocaleString('es-ES')} palabras de ${n} letras.` }),

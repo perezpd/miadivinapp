@@ -24,6 +24,7 @@ Primera versión publicada.
   - Verde: la letra va ahí; en azul si la palabra la tiene más de una vez.
   - Amarillo: está en otro sitio, y en esa fila aún queda alguna sin poner en verde.
   - Gris: no está, o ya están en verde todas las que hay.
+- Al perder o rendirse, la palabra queda escrita bajo el tablero hasta empezar otra, con un enlace «¿Qué significa?» al diccionario de la RAE (también en la ventana de fin de partida).
 - Cursor en las casillas: se puede tocar cualquier hueco para escribir o corregir; en el ordenador, flechas, retroceso y suprimir.
 - Cronómetro por intento y por partida. Empieza con la primera letra, se para al cambiar de pestaña o tras 2 minutos sin tocar nada, y vuelve a cero al recargar si no se ha enviado ningún intento.
 
